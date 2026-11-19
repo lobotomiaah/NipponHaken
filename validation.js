@@ -6,13 +6,39 @@ export const MAX_UPLOAD = 8 * 1024 * 1024;
 export const IMAGE_TYPES = {'image/png':'png','image/jpeg':'jpg','image/webp':'webp'};
 const PATH_RE = /^\/nippon-hakken\/[a-f0-9]{32}\.(?:png|jpg|webp)$/;
 
-export function validBlobUrl(value, storeId=process.env.BLOB_STORE_ID) {
-  if(typeof value!=='string' || value.length>320 || !/^[a-z0-9-]{4,100}$/.test(storeId||'')) return false;
+export function validBlobUrl(value, storeId = process.env.BLOB_STORE_ID) {
+  if (typeof value !== 'string' || value.length > 320) {
+    return false;
+  }
+
+  if (typeof storeId !== 'string') {
+    return false;
+  }
+
+  // A variável BLOB_STORE_ID utiliza o prefixo "store_",
+  // mas o domínio público do Blob não utiliza esse prefixo.
+  const blobId = storeId.replace(/^store_/i, '').toLowerCase();
+
+  if (!/^[a-z0-9-]{4,100}$/.test(blobId)) {
+    return false;
+  }
+
   try {
-    const u=new URL(value);
-    return u.protocol==='https:' && u.hostname===`${storeId}.public.blob.vercel-storage.com`
-      && u.username==='' && u.password==='' && u.port==='' && u.search==='' && u.hash==='' && PATH_RE.test(u.pathname);
-  } catch { return false; }
+    const u = new URL(value);
+
+    return (
+      u.protocol === 'https:' &&
+      u.hostname === `${blobId}.public.blob.vercel-storage.com` &&
+      u.username === '' &&
+      u.password === '' &&
+      u.port === '' &&
+      u.search === '' &&
+      u.hash === '' &&
+      PATH_RE.test(u.pathname)
+    );
+  } catch {
+    return false;
+  }
 }
 export function validBlobPath(path){return typeof path==='string'&&PATH_RE.test('/'+path.replace(/^\//,''));}
 export function normalizeArticle(x, storeId=process.env.BLOB_STORE_ID){
