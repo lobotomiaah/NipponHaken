@@ -1,0 +1,25 @@
+{
+  "name": "nippon-hakken-vercel",
+  "private": true,
+  "version": "4.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "esbuild src/client.js --bundle --format=iife --target=es2022 --outfile=public/js/script.js",
+    "start": "node server.js",
+    "dev": "node --env-file=.env.local server.js",
+    "setup": "node --env-file=.env.local scripts/setup.js",
+    "admin": "node --env-file=.env.local scripts/create-admin.js",
+    "test": "node --test tests/*.test.js",
+    "migrate:v3": "node --env-file=.env.local scripts/migrate-v3.js",
+    "postinstall": "npm run build"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.0.0",
+    "@vercel/blob": "^2.0.0",
+    "express": "^5.1.0",
+    "esbuild": "^0.25.0"
+  }
+}

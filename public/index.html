@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<!-- Nippon Hakken v4: edição autenticada com API Express/PostgreSQL na Vercel. -->
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Nippon Hakken 日本発見 — Blog de cultura japonesa</title>
+    <meta name="description" content="Curiosidades, culinária, folclore e história do Japão, com contexto e fontes. Um blog para iniciantes e estudiosos.">
+    <meta property="og:title" content="Nippon Hakken — Descobrindo o Japão">
+    <meta property="og:description" content="Um portal cultural sobre o Japão: curiosidades, culinária, folclore e história.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Antique&family=Noto+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <div class="w bar">
+      <a class="logo" href="#inicio">
+        <span class="hanko" aria-hidden="true">発</span>Nippon Hakken</a>
+        <button id="mb" aria-label="Abrir menu" style="background:none;border:0;font-size:1.5rem;cursor:pointer">☰</button>
+        <nav id="nv" aria-label="Principal">
+          <a href="#inicio" data-r="inicio">Início</a>
+          <a href="#cat-curiosidades" data-r="cat-curiosidades">Curiosidades</a>
+          <a href="#cat-culinaria" data-r="cat-culinaria">Culinária</a>
+          <a href="#cat-folclore" data-r="cat-folclore">Folclore</a>
+          <a href="#cat-historia" data-r="cat-historia">História</a>
+          <span class="srch">
+            <input id="q" type="search" placeholder="Buscar artigos" aria-label="Buscar artigos">
+          </span>
+          <button id="th" aria-label="Alternar modo claro e escuro">◐</button>
+        </nav>
+      </div>
+    </header>
+    <main id="app">
+    </main>
+    <footer>
+      <div class="w">
+        <span>© 2026 Nippon Hakken 日本発見. Conteúdo editorial independente.</span>
+        <span>
+          <a href="#inicio">Instagram</a> &nbsp; <a href="#inicio">YouTube</a> &nbsp; <a href="#inicio">Pinterest</a> &nbsp; <a href="#admin">Painel editorial</a>
+        </span>
+      </div>
+    </footer>
+    <script src="js/script.js" defer></script>
+</body>
+</html>
