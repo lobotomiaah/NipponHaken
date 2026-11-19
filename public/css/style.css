@@ -731,3 +731,77 @@ article.post figure.inline-photo img {
   article.post > figure { margin:20px 0 26px; }
   .row > span { width:100px; height:72px; flex-basis:100px; }
 }
+
+
+/* ============================================================
+   Nippon Hakken — ajuste v2 para seletores reais do client.js
+   ============================================================ */
+
+/* A matéria era limitada a 720px, deixando a foto pequena. */
+article.post {
+  width: min(100% - 32px, 980px);
+  max-width: 980px;
+  padding: 40px 0 24px;
+  margin-inline: auto;
+}
+
+/* Deixa o texto confortável para leitura, com capa mais larga. */
+article.post > h1,
+article.post > .meta,
+article.post > p,
+article.post > h2,
+article.post > .refs,
+article.post > .inline-photo,
+article.post > .post-gallery,
+article.post > .tag {
+  max-width: 760px;
+}
+article.post > p, article.post > h2,
+article.post > .refs, article.post > .inline-photo,
+article.post > .post-gallery {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Banner principal: usa a largura ampliada, com recorte 16:9. */
+article.post > figure:first-of-type {
+  width: 100%;
+  max-width: none;
+  margin: 28px auto 36px;
+  border-radius: 10px;
+  overflow: hidden;
+}
+article.post > figure:first-of-type > img.article-cover {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  object-position: center;
+}
+
+/* Cartões reais: <a class="card"><img class="article-cover">... */
+a.card:not(.cat) > img.article-cover {
+  display: block;
+  width: 100%;
+  height: 190px;
+  flex: 0 0 190px;
+  max-height: 190px;
+  object-fit: cover;
+  object-position: center;
+  background: var(--sf);
+}
+a.card:not(.cat) > svg {
+  width: 100%;
+  height: 190px;
+  flex: 0 0 190px;
+  object-fit: cover;
+}
+a.card:not(.cat) > .b { flex: 1; }
+
+@media (max-width: 700px) {
+  article.post { width: calc(100% - 32px); padding: 26px 0 18px; }
+  article.post > figure:first-of-type { margin: 18px 0 26px; }
+  a.card:not(.cat) > img.article-cover,
+  a.card:not(.cat) > svg { height: 185px; max-height: 185px; flex-basis: 185px; }
+}
