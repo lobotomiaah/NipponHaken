@@ -6,12 +6,19 @@ export const MAX_UPLOAD = 8 * 1024 * 1024;
 export const IMAGE_TYPES = {'image/png':'png','image/jpeg':'jpg','image/webp':'webp'};
 const PATH_RE = /^\/nippon-hakken\/[a-f0-9]{32}\.(?:png|jpg|webp)$/;
 
-export function validBlobUrl(value, storeId=process.env.BLOB_STORE_ID) {
-  if(typeof value!=='string' || value.length>320 || !/^[a-z0-9-]{4,100}$/.test(storeId||'')) return false;
+export function validBlobUrl(value, storeId = process.env.BLOB_STORE_ID) {
+  if (typeof value !== 'string' || value.length > 320 || typeof storeId !== 'string') return false;
+
+  // Vercel fornece IDs como store_XHep1..., enquanto a URL pública usa xhep1...
+  const hostId = storeId.replace(/^store_/i, '').toLowerCase();
+  if (!/^[a-z0-9-]{4,100}$/.test(hostId)) return false;
+
   try {
-    const u=new URL(value);
-    return u.protocol==='https:' && u.hostname===`${storeId}.public.blob.vercel-storage.com`
-      && u.username==='' && u.password==='' && u.port==='' && u.search==='' && u.hash==='' && PATH_RE.test(u.pathname);
+    const u = new URL(value);
+    return u.protocol === 'https:' &&
+      u.hostname === `${hostId}.public.blob.vercel-storage.com` &&
+      u.username === '' && u.password === '' && u.port === '' &&
+      u.search === '' && u.hash === '' && PATH_RE.test(u.pathname);
   } catch { return false; }
 }
 export function validBlobPath(path){return typeof path==='string'&&PATH_RE.test('/'+path.replace(/^\//,''));}

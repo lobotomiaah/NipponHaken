@@ -13,6 +13,14 @@ test('URL restrita a Blob conhecido e caminhos seguros',()=>{
  for(const value of ['javascript:alert(1)','/media/'+id+'.png',`https://evil.example.com/nippon-hakken/${id}.png`,url+'?download=1',url+'#x',url.replace('https:','http:'),url.replace('abc123def.public','other.public'),url.replace('png','svg')])
    assert.equal(validBlobUrl(value,STORE),false,value);
 });
+test('URL do Blob aceita o BLOB_STORE_ID real com prefixo store_ e maiúsculas',()=>{
+  const image = 'https://xhep1fpupfb0k1zn.public.blob.vercel-storage.com/nippon-hakken/1234567890abcdef1234567890abcdef.jpg';
+  const storedId = 'store_XHep1FpupFB0k1zN';
+  assert.equal(validBlobUrl(image, storedId), true);
+  assert.equal(validBlobUrl(image, 'store_OutraStore99'), false);
+  assert.equal(validBlobUrl(image + '?download=1', storedId), false);
+  assert.equal(normalizeArticle({...article(), cover:image, gallery:[{src:image,caption:'Foto'}], b:`Texto\n[[imagem:${image}|Legenda]]`}, storedId).cover, image);
+});
 test('artigos aceitam capa, galeria e marcadores válidos',()=>{
  const a=normalizeArticle(article(),STORE);
  assert.equal(a.c,'historia');assert.equal(imageRefs(a).length,1);
