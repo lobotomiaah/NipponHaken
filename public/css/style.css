@@ -751,3 +751,46 @@ article.post .inline-photo img {
   article.post { width: calc(100% - 32px); padding: 26px 0 16px; }
   article.post > figure:first-of-type { margin: 20px 0 26px; }
 }
+
+
+/* ==============================================================
+   Nippon Hakken — alinhamento dos cards e respiro da newsletter
+   Ajustes para a estrutura real de list(), chips(), paginate() e nl().
+   ============================================================== */
+
+/* Grade alinhada sem esticar a altura dos cartões. */
+.g.g3 {
+  align-items: start;
+}
+
+/* Quando houver um só artigo, centralize o cartão no espaço disponível. */
+.g.g3:has(> a.card:only-child) {
+  grid-template-columns: min(100%, 340px);
+  justify-content: center;
+}
+
+/* Com dois artigos, mantenha ambos equilibrados no centro. */
+.g.g3:has(> a.card:first-child:nth-last-child(2)) {
+  grid-template-columns: repeat(2, minmax(0, 320px));
+  justify-content: center;
+}
+
+/* Na página de categorias e busca, a newsletter segue imediatamente
+   a grade ou a paginação: crie um intervalo real entre os blocos. */
+.w > .g.g3 + .nl,
+.w > .pg + .nl {
+  margin-top: clamp(32px, 5vw, 48px);
+}
+
+/* Em celulares, um cartão por linha e newsletter sem transbordamento. */
+@media (max-width: 720px) {
+  .g.g3:has(> a.card:first-child:nth-last-child(2)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 570px) {
+  .nl { padding: 24px 20px; gap: 16px; }
+  .nl form { width: 100%; }
+  .nl input { min-width: 0; flex: 1 1 190px; }
+}
