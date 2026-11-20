@@ -625,3 +625,183 @@ article.post .inline-photo img {width:100%;height:auto;object-fit:contain;border
 .post-gallery .gallery-grid figure {margin:0;}
 .post-gallery .gallery-grid figure img {aspect-ratio:4/3;object-fit:cover;}
 @media(max-width:570px){.post-gallery .gallery-grid{grid-template-columns:1fr;}.admin-head{flex-direction:column;}}
+
+/* ============================================================
+   Nippon Hakken — capas e fotografias responsivas (2026)
+   Mantém o estilo editorial e corrige o tamanho das imagens.
+   ============================================================ */
+
+/* Capas dos cartões na página inicial e nos artigos relacionados */
+.card:not(.cat) > .article-cover,
+.card:not(.cat) > img.article-cover {
+  display:block;
+  width:100%;
+  height:auto;
+  aspect-ratio:16 / 9;
+  object-fit:cover;
+  object-position:center;
+  background:var(--sf);
+}
+
+/* Imagem de capa dentro da matéria: ocupa toda a largura disponível */
+article.post > figure {
+  display:block;
+  width:100%;
+  max-width:100%;
+  margin:24px 0 32px;
+  overflow:hidden;
+  border-radius:6px;
+  background:var(--sf);
+}
+article.post > figure > img.article-cover {
+  display:block;
+  width:100%;
+  max-width:100%;
+  height:auto;
+  aspect-ratio:16 / 9;
+  object-fit:cover;
+  object-position:center;
+}
+article.post > figure > svg {
+  display:block;
+  width:100%;
+  height:auto;
+  aspect-ratio:400 / 220;
+}
+
+/* Miniaturas da seção Últimas publicações */
+.row > span {
+  display:block;
+  width:120px;
+  height:80px;
+  flex:0 0 120px;
+  overflow:hidden;
+  border-radius:4px;
+  background:var(--sf);
+}
+.row > span > img.article-cover,
+.row > span > svg {
+  display:block;
+  width:100%;
+  height:100%;
+  aspect-ratio:auto;
+  object-fit:cover;
+  object-position:center;
+}
+
+/* Fotos inseridas no corpo — sem cortes */
+article.post figure.inline-photo img {
+  display:block;
+  width:100%;
+  max-width:100%;
+  height:auto;
+  object-fit:contain;
+  border-radius:6px;
+}
+
+/* Galeria com recorte uniforme e responsivo */
+.post-gallery .gallery-grid figure {
+  min-width:0;
+  overflow:hidden;
+}
+.post-gallery .gallery-grid figure img {
+  display:block;
+  width:100%;
+  height:auto;
+  aspect-ratio:4 / 3;
+  object-fit:cover;
+  object-position:center;
+  border-radius:5px;
+}
+
+/* Pré-visualização no painel: mesmo formato do banner publicado */
+.image-preview {
+  aspect-ratio:16 / 9;
+  max-width:520px;
+}
+.image-preview img {
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center;
+}
+
+@media (max-width:570px) {
+  article.post > figure { margin:20px 0 26px; }
+  .row > span { width:100px; height:72px; flex-basis:100px; }
+}
+
+
+/* ============================================================
+   Nippon Hakken — ajuste v2 para seletores reais do client.js
+   ============================================================ */
+
+/* A matéria era limitada a 720px, deixando a foto pequena. */
+article.post {
+  width: min(100% - 32px, 980px);
+  max-width: 980px;
+  padding: 40px 0 24px;
+  margin-inline: auto;
+}
+
+/* Deixa o texto confortável para leitura, com capa mais larga. */
+article.post > h1,
+article.post > .meta,
+article.post > p,
+article.post > h2,
+article.post > .refs,
+article.post > .inline-photo,
+article.post > .post-gallery,
+article.post > .tag {
+  max-width: 760px;
+}
+article.post > p, article.post > h2,
+article.post > .refs, article.post > .inline-photo,
+article.post > .post-gallery {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Banner principal: usa a largura ampliada, com recorte 16:9. */
+article.post > figure:first-of-type {
+  width: 100%;
+  max-width: none;
+  margin: 28px auto 36px;
+  border-radius: 10px;
+  overflow: hidden;
+}
+article.post > figure:first-of-type > img.article-cover {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  object-position: center;
+}
+
+/* Cartões reais: <a class="card"><img class="article-cover">... */
+a.card:not(.cat) > img.article-cover {
+  display: block;
+  width: 100%;
+  height: 190px;
+  flex: 0 0 190px;
+  max-height: 190px;
+  object-fit: cover;
+  object-position: center;
+  background: var(--sf);
+}
+a.card:not(.cat) > svg {
+  width: 100%;
+  height: 190px;
+  flex: 0 0 190px;
+  object-fit: cover;
+}
+a.card:not(.cat) > .b { flex: 1; }
+
+@media (max-width: 700px) {
+  article.post { width: calc(100% - 32px); padding: 26px 0 18px; }
+  article.post > figure:first-of-type { margin: 18px 0 26px; }
+  a.card:not(.cat) > img.article-cover,
+  a.card:not(.cat) > svg { height: 185px; max-height: 185px; flex-basis: 185px; }
+}
