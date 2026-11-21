@@ -32,6 +32,8 @@ await db`CREATE TABLE IF NOT EXISTS articles (
  cover text NOT NULL DEFAULT '',
  gallery jsonb NOT NULL DEFAULT '[]'::jsonb
 )`;
+// Migração segura: bancos existentes ganham a nova coluna sem apagar artigos ou fotos.
+await db`ALTER TABLE articles ADD COLUMN IF NOT EXISTS subcategory text NOT NULL DEFAULT ''`;
 const path=new URL('../seed.json',import.meta.url);
 const seed=JSON.parse(await readFile(path,'utf8'));
 for(const a of seed){
@@ -39,4 +41,4 @@ for(const a of seed){
     VALUES (${a.id},${a.t},${a.c},${a.d},${a.f||0},${a.p||0},${a.s},${a.b},${a.r},'', '[]'::jsonb)
     ON CONFLICT(id) DO NOTHING`;
 }
-console.log(`Banco configurado. ${seed.length} artigos iniciais verificados sem sobrescrever matérias existentes.`);
+console.log(`Banco configurado (incluindo Cultura Pop). ${seed.length} artigos iniciais verificados sem sobrescrever matérias existentes.`);
