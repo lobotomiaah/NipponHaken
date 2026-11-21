@@ -1,6 +1,7 @@
 // Funções sem dependências externas: testáveis sem credenciais.
 export const MAX = {t:180, s:500, b:30000, r:10000};
-export const CATEGORIES = new Set(['curiosidades','culinaria','folclore','historia']);
+export const CATEGORIES = new Set(['curiosidades','culinaria','folclore','historia','cultura-pop']);
+export const POP_SUBCATEGORIES = new Set(['anime-manga','jogos','vtubers','musica']);
 export const ARTICLE_ID = /^[a-z0-9-]{1,80}$/;
 export const MAX_UPLOAD = 8 * 1024 * 1024;
 export const IMAGE_TYPES = {'image/png':'png','image/jpeg':'jpg','image/webp':'webp'};
@@ -32,6 +33,10 @@ export function normalizeArticle(x, storeId=process.env.BLOB_STORE_ID){
   if(!a.t || !a.b)throw Error('Preencha título e texto.');
   if(!CATEGORIES.has(x.c))throw Error('Categoria inválida.');
   a.c=x.c;
+  const sub=x.sub==null?'':x.sub;
+  if(typeof sub!=='string'||(x.c==='cultura-pop'?!POP_SUBCATEGORIES.has(sub):sub!==''))
+    throw Error(x.c==='cultura-pop'?'Escolha uma subcategoria válida de Cultura Pop.':'Subcategoria não permitida para esta categoria.');
+  a.sub=sub;
   a.cover=x.cover==null?'':x.cover;
   if(typeof a.cover!=='string'||(a.cover&&!validBlobUrl(a.cover,storeId)))throw Error('Capa inválida. Escolha uma imagem enviada ao seu Blob.');
   if(!Array.isArray(x.gallery)||x.gallery.length>30)throw Error('Limite de 30 fotos na galeria.');

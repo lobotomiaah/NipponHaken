@@ -6503,7 +6503,8 @@ ${newlined}
   }
 
   // src/client.js
-  var CATS = { curiosidades: { n: "Curiosidades", k: "\u6587", c: ["#b3202a", "#6e1219"], d: "Costumes, etiqueta, festivais e peculiaridades do cotidiano." }, culinaria: { n: "Culin\xE1ria", k: "\u98DF", c: ["#a0702b", "#5a3d14"], d: "Receitas, ingredientes, ch\xE1s e a cultura \xE0 mesa." }, folclore: { n: "Folclore", k: "\u5996", c: ["#3d3f6b", "#1c1d38"], d: "Yokais, lendas, esp\xEDritos e contos populares." }, historia: { n: "Hist\xF3ria", k: "\u53F2", c: ["#7a2e2e", "#3a1515"], d: "De Jomon ao Jap\xE3o contempor\xE2neo." } };
+  var CATS = { curiosidades: { n: "Curiosidades", k: "\u6587", c: ["#b3202a", "#6e1219"], d: "Costumes, etiqueta, festivais e peculiaridades do cotidiano." }, culinaria: { n: "Culin\xE1ria", k: "\u98DF", c: ["#a0702b", "#5a3d14"], d: "Receitas, ingredientes, ch\xE1s e a cultura \xE0 mesa." }, folclore: { n: "Folclore", k: "\u5996", c: ["#3d3f6b", "#1c1d38"], d: "Yokais, lendas, esp\xEDritos e contos populares." }, historia: { n: "Hist\xF3ria", k: "\u53F2", c: ["#7a2e2e", "#3a1515"], d: "De Jomon ao Jap\xE3o contempor\xE2neo." }, "cultura-pop": { n: "Cultura Pop", k: "\u697D", c: ["#85415f", "#40233f"], d: "Animes, mang\xE1s, jogos, VTubers e m\xFAsica japonesa." } };
+  var POP_SUBCATS = { "anime-manga": { n: "Anime e Mang\xE1", d: "Animes, mang\xE1s, est\xFAdios e a ind\xFAstria da anima\xE7\xE3o japonesa." }, jogos: { n: "Jogos", d: "Videogames, consoles e desenvolvedoras japonesas." }, vtubers: { n: "VTubers", d: "Criadores virtuais e a cultura das transmiss\xF5es digitais." }, musica: { n: "M\xFAsica", d: "J-pop, J-rock, Vocaloid e outras express\xF5es musicais." } };
   var $ = (s) => document.querySelector(s);
   var esc = (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[m]);
   var validMedia = (s) => {
@@ -6563,9 +6564,10 @@ ${newlined}
   <rect x="16" y="16" width="368" height="188" fill="none" stroke="#fff" stroke-opacity=".3"/>
   <text x="30" y="150" font-size="120" fill="#fff" fill-opacity=".92" font-family="Shippori Mincho,serif" font-weight="700">${C.k}</text></svg>`;
   }
+  var subtype = (a) => a.c === "cultura-pop" && POP_SUBCATS[a.sub] ? ` <span class="subtag">\xB7 ${POP_SUBCATS[a.sub].n}</span>` : "";
   var card = (a) => `<a class="card" href="#a-${a.id}">${art(a)}<div class="b">
     <div class="meta">
-      <span class="tag">${CATS[a.c]?.n || ""}</span> &nbsp;${fmt(a.d)} &nbsp;${rt(a)} min de leitura</div>
+      <span class="tag">${CATS[a.c]?.n || ""}</span>${subtype(a)} &nbsp;${fmt(a.d)} &nbsp;${rt(a)} min de leitura</div>
       <h3>${esc(a.t)}</h3>
       <div class="meta">${esc(a.s)}</div>
     </div>
@@ -6582,6 +6584,11 @@ ${newlined}
     return `<div class="chips">
   <a class="chip ${cur === "todas" ? "on" : ""}" href="#busca">Todas</a>${Object.entries(CATS).map(([k, v]) => `<a class="chip ${cur === k ? "on" : ""}" href="#cat-${k}">${v.n}</a>`).join("")}</div>`;
   }
+  function popChips(cur) {
+    return `<div class="pop-filters"><p class="meta pop-filters-title">Explore a Cultura Pop:</p><div class="chips subchips" aria-label="Subcategorias de Cultura Pop">
+    <a class="chip ${!cur ? "on" : ""}" href="#cat-cultura-pop">Todas</a>
+    ${Object.entries(POP_SUBCATS).map(([k, v]) => `<a class="chip ${cur === k ? "on" : ""}" href="#pop-${k}">${v.n}</a>`).join("")}</div></div>`;
+  }
   var hero = `<div class="hero">
   <svg viewBox="0 0 1200 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <circle cx="880" cy="230" r="140" fill="#b3202a"/>
@@ -6591,7 +6598,7 @@ ${newlined}
   </svg>
   <div class="in">
     <h1>Descubra o Jap\xE3o al\xE9m do cart\xE3o-postal</h1>
-    <p>Curiosidades, culin\xE1ria, folclore e hist\xF3ria, com contexto e fontes para quem est\xE1 come\xE7ando e para quem j\xE1 ama o pa\xEDs.</p>
+    <p>Curiosidades, culin\xE1ria, folclore, hist\xF3ria e cultura pop, com contexto e fontes para quem est\xE1 come\xE7ando e para quem j\xE1 ama o pa\xEDs.</p>
     <a class="btn" href="#cat-curiosidades">Explorar artigos</a>
     <a class="btn o" href="#busca">Ver todos</a>
   </div>
@@ -6634,7 +6641,7 @@ ${newlined}
       <span>${art(a, "r")}</span>
       <div>
         <div class="meta">
-          <span class="tag">${CATS[a.c]?.n}</span> &nbsp;${fmt(a.d)}</div>
+          <span class="tag">${CATS[a.c]?.n}</span>${subtype(a)} &nbsp;${fmt(a.d)}</div>
           <h3 style="font-size:1.1rem">${esc(a.t)}</h3>
         </div>
       </a>`).join("")}</div>
@@ -6665,11 +6672,11 @@ ${newlined}
   </form>
 </div>`;
   }
-  function list(title, sub, l, cur) {
+  function list(title, description, l, cur, selectedSub = "") {
     return `<section>
 <div class="w">
   <h1 style="font-size:2.2rem">${title}</h1>
-  <p class="meta" style="margin:6px 0 20px">${sub}</p>${chips(cur)}${paginate(l)}${nl()}</div>
+  <p class="meta" style="margin:6px 0 20px">${description}</p>${chips(cur)}${cur === "cultura-pop" ? popChips(selectedSub) : ""}${paginate(l)}${nl()}</div>
 </section>`;
   }
   function photoFigure(src, caption = "") {
@@ -6695,6 +6702,7 @@ ${newlined}
     const related = A.filter((x) => x.id !== a.id).sort((x, y) => Number(y.c === a.c) - Number(x.c === a.c)).slice(0, 3);
     const gallery = (a.gallery || []).filter((g) => validMedia(g.src));
     return `<article class="post"><a class="tag" href="#cat-${esc(a.c)}">${C.n}</a>
+  ${a.c === "cultura-pop" && POP_SUBCATS[a.sub] ? `<a class="post-subcategory" href="#pop-${a.sub}">${POP_SUBCATS[a.sub].n}</a>` : ""}
   <h1>${esc(a.t)}</h1><div class="meta">${fmt(a.d)} &nbsp; ${rt(a)} min de leitura</div>
   <figure>${art(a, "hero")}</figure>${content}
   ${gallery.length ? `<section class="post-gallery"><h2>Galeria de imagens</h2><div class="gallery-grid">${gallery.map((g) => photoFigure(g.src, g.caption)).join("")}</div></section>` : ""}
@@ -6724,6 +6732,7 @@ ${newlined}
     return `<section class="ad"><div class="w" style="max-width:880px"><div class="admin-head"><div><h1>Painel editorial</h1><p class="meta">Conectado como <strong>${esc(auth.username)}</strong> \xB7 Conte\xFAdo salvo no servidor.</p></div><button type="button" id="logout" class="btn o">Sair</button></div>
   <label for="at">T\xEDtulo</label><input id="at" maxlength="180" value="${e ? esc(e.t) : ""}">
   <label for="ac">Categoria</label><select id="ac">${Object.entries(CATS).map(([k, v]) => `<option value="${k}" ${e && e.c === k ? "selected" : ""}>${v.n}</option>`).join("")}</select>
+  <div id="subcat-wrapper" ${e?.c === "cultura-pop" ? "" : "hidden"}><label for="asub">Subcategoria de Cultura Pop</label><select id="asub"><option value="">Selecione a subcategoria</option>${Object.entries(POP_SUBCATS).map(([k, v]) => `<option value="${k}" ${e?.sub === k ? "selected" : ""}>${v.n}</option>`).join("")}</select><p class="meta">Escolha onde a mat\xE9ria aparecer\xE1 dentro de Cultura Pop.</p></div>
   <label for="as">Resumo</label><input id="as" maxlength="500" value="${e ? esc(e.s) : ""}">
   <label for="ab">Texto</label><p class="meta">Use <code>## Subt\xEDtulo</code> para criar subt\xEDtulos. Para imagens entre par\xE1grafos, use o bot\xE3o <strong>Inserir no texto</strong> em uma foto da galeria.</p>
   <textarea id="ab" maxlength="30000">${e ? esc(e.b) : ""}</textarea>
@@ -6752,7 +6761,7 @@ ${newlined}
   function route() {
     const r = (location.hash || "#inicio").slice(1), app = $("#app");
     let h;
-    document.querySelectorAll("nav a[data-r]").forEach((a) => a.classList.toggle("on", a.dataset.r === r));
+    document.querySelectorAll("nav a[data-r]").forEach((a) => a.classList.toggle("on", a.dataset.r === r || r.startsWith("pop-") && a.dataset.r === "cat-cultura-pop"));
     $("#nv").classList.remove("open");
     if (r.startsWith("a-")) {
       const a = A.find((x) => x.id === r.slice(2));
@@ -6762,8 +6771,12 @@ ${newlined}
       const k = r.slice(4), C = CATS[k];
       h = C ? list(C.n, C.d, sorted().filter((a) => a.c === k), k) : list("Categoria n\xE3o encontrada", "", [], "todas");
       document.title = (C ? C.n : "Nippon Hakken") + " | Nippon Hakken";
+    } else if (r.startsWith("pop-")) {
+      const k = r.slice(4), sub = POP_SUBCATS[k];
+      h = sub ? list("Cultura Pop \u2014 " + sub.n, sub.d, sorted().filter((a) => a.c === "cultura-pop" && a.sub === k), "cultura-pop", k) : list("Subcategoria n\xE3o encontrada", "", [], "todas");
+      document.title = (sub ? sub.n + " | Cultura Pop" : "Nippon Hakken") + " | Nippon Hakken";
     } else if (r === "busca") {
-      const l = sorted().filter((a) => (a.t + a.s + a.b).toLowerCase().includes(qs.toLowerCase()));
+      const l = sorted().filter((a) => (a.t + a.s + a.b + (CATS[a.c]?.n || "") + (POP_SUBCATS[a.sub]?.n || "")).toLowerCase().includes(qs.toLowerCase()));
       h = list(qs ? `Resultados para \u201C${esc(qs)}\u201D` : "Todos os artigos", `${l.length} artigo(s)`, l, "todas");
     } else if (r === "admin") {
       h = auth.authenticated ? admin() : login();
@@ -6865,7 +6878,7 @@ ${newlined}
           cover = await uploadFile(new File([buffer], "capa.jpg", { type: "image/jpeg" }));
         }
         const cleanBody = typeof old.b === "string" ? old.b.replace(/\[\[imagem:\/media\/[^\]\n]+\]\]/g, "") : old.b;
-        const data = { t: old.t, c: old.c, s: old.s || "", b: cleanBody, r: old.r || "", cover, gallery: Array.isArray(old.gallery) ? old.gallery.filter((g) => validMedia(g?.src)) : [] };
+        const data = { t: old.t, c: old.c, sub: old.c === "cultura-pop" ? old.sub || "" : "", s: old.s || "", b: cleanBody, r: old.r || "", cover, gallery: Array.isArray(old.gallery) ? old.gallery.filter((g) => validMedia(g?.src)) : [] };
         await api("/api/articles", { method: "POST", data });
         created++;
       } catch (e) {
@@ -6917,6 +6930,14 @@ ${newlined}
     };
     const save = $("#asv");
     if (!save) return;
+    const category = $("#ac"), subWrap = $("#subcat-wrapper"), subSelect = $("#asub");
+    category.onchange = () => {
+      const pop = category.value === "cultura-pop";
+      subWrap.hidden = !pop;
+      subSelect.required = pop;
+      if (!pop) subSelect.value = "";
+    };
+    category.onchange();
     $("#cover-remove").onclick = () => {
       editorCover = "";
       $("#cover-preview").innerHTML = coverPreview();
@@ -6967,7 +6988,8 @@ ${newlined}
     wireGallery();
     save.onclick = async () => {
       if (uploading) return errorMessage("Termine de enviar as fotos antes de salvar.");
-      const data = { t: $("#at").value.trim(), c: $("#ac").value, s: $("#as").value.trim(), b: $("#ab").value.trim(), r: $("#ar").value.trim(), cover: editorCover, gallery: editorGallery };
+      const data = { t: $("#at").value.trim(), c: $("#ac").value, sub: $("#ac").value === "cultura-pop" ? $("#asub").value : "", s: $("#as").value.trim(), b: $("#ab").value.trim(), r: $("#ar").value.trim(), cover: editorCover, gallery: editorGallery };
+      if (data.c === "cultura-pop" && !POP_SUBCATS[data.sub]) return errorMessage("Escolha uma das quatro subcategorias de Cultura Pop.");
       if (!data.t || !data.b || Object.keys(MAX).some((k) => data[k].length > MAX[k])) return errorMessage("Confira os campos e seus limites de tamanho.");
       save.disabled = true;
       try {

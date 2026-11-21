@@ -794,3 +794,24 @@ article.post .inline-photo img {
   .nl form { width: 100%; }
   .nl input { min-width: 0; flex: 1 1 190px; }
 }
+
+
+/* Cultura Pop: filtros de subcategorias e identificação editorial. */
+.pop-filters { margin: -6px 0 26px; padding: 18px 20px 4px; border: 1px solid var(--ln); background: var(--sf); }
+.pop-filters-title { margin: 0 0 10px; font-weight: 600; }
+.subchips { margin-bottom: 14px; }
+.subchips .chip { background: var(--bg); }
+.subchips .chip.on { background: var(--rd); color: var(--on); border-color: var(--rd); }
+.subtag { color: var(--mu); font-weight: 500; }
+.post-subcategory { display: inline-block; margin-left: 8px; font-size: .9rem; color: var(--mu); text-decoration: underline; text-underline-offset: 3px; }
+.post-subcategory:hover { color: var(--rd); }
+#subcat-wrapper[hidden] { display: none; }
+#subcat-wrapper .meta { margin: 6px 0 14px; }
+/* Espaço para o novo item no menu: navegação colapsa antes de estourar. */
+@media (max-width: 1070px) {
+  #mb { display: block; margin-left: auto; color: var(--tx); }
+  nav { display: none; position: absolute; top: 64px; left: 0; right: 0; background: var(--bg); flex-direction: column; align-items: stretch; padding: 12px 20px; border-bottom: 1px solid var(--ln); margin: 0; }
+  nav.open { display: flex; }
+  .srch input { width: 100%; }
+}
+@media (max-width: 570px) { .pop-filters { padding: 14px 12px 2px; } .subchips { gap: 6px; } }

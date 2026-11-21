@@ -46,3 +46,25 @@ test('senha scrypt com salt, sessão hash e IDs aleatórios',()=>{
  assert.match(tokenHash(token),/^[a-f0-9]{64}$/);
  assert.match(articleId('História do Japão'),/^historia-do-japao-[a-f0-9]{10}$/);
 });
+
+test('Cultura Pop aceita somente quatro subcategorias específicas',()=>{
+ const types=['anime-manga','jogos','vtubers','musica'];
+ for(const sub of types){
+   const a=normalizeArticle({...article(),c:'cultura-pop',sub},STORE);
+   assert.equal(a.c,'cultura-pop');
+   assert.equal(a.sub,sub);
+   assert.equal(a.cover,url);
+ }
+ for(const sub of ['', 'anime', 'j-pop', 'outros', 12, null]){
+   assert.throws(()=>normalizeArticle({...article(),c:'cultura-pop',sub},STORE),/subcategoria/i);
+ }
+});
+
+test('Matérias antigas continuam válidas e categorias tradicionais não recebem subcategoria',()=>{
+ for(const c of ['historia','curiosidades','culinaria','folclore']){
+   const a=normalizeArticle({...article(),c},STORE);
+   assert.equal(a.c,c);
+   assert.equal(a.sub,'');
+   assert.throws(()=>normalizeArticle({...article(),c,sub:'jogos'},STORE),/Subcategoria/);
+ }
+});
