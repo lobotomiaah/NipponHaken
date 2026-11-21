@@ -1,5 +1,6 @@
 // Funções sem dependências externas: testáveis sem credenciais.
-export const MAX = {t:180, s:500, b:30000, r:10000};
+// Limites em unidades de código UTF-16 (como String.length no navegador).
+export const MAX = {t:180, s:500, b:200000, r:10000};
 export const CATEGORIES = new Set(['curiosidades','culinaria','folclore','historia','cultura-pop']);
 export const POP_SUBCATEGORIES = new Set(['anime-manga','jogos','vtubers','musica']);
 export const ARTICLE_ID = /^[a-z0-9-]{1,80}$/;
