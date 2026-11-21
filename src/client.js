@@ -12,7 +12,7 @@ const fmt=d=>new Date(d+'T12:00').toLocaleDateString('pt-BR',{day:'numeric',mont
 const rt=a=>Math.max(1,Math.round(a.b.split(/\s+/).length/200));
 let A=[],auth={authenticated:false},qs='',pg=1,admEdit=null;
 let editorCover='',editorGallery=[],uploading=0;
-const MAX={t:180,s:500,b:30000,r:10000};
+const MAX={t:180,s:500,b:200000,r:10000};
 async function api(path,{method='GET',data,blob}={}){
   const headers={};
   if(method!=='GET'&&auth.csrf)headers['X-CSRF-Token']=auth.csrf;
@@ -186,7 +186,8 @@ function admin(){
   <div id="subcat-wrapper" ${e?.c==='cultura-pop'?'':'hidden'}><label for="asub">Subcategoria de Cultura Pop</label><select id="asub"><option value="">Selecione a subcategoria</option>${Object.entries(POP_SUBCATS).map(([k,v])=>`<option value="${k}" ${e?.sub===k?'selected':''}>${v.n}</option>`).join('')}</select><p class="meta">Escolha onde a matéria aparecerá dentro de Cultura Pop.</p></div>
   <label for="as">Resumo</label><input id="as" maxlength="500" value="${e?esc(e.s):''}">
   <label for="ab">Texto</label><p class="meta">Use <code>## Subtítulo</code> para criar subtítulos. Para imagens entre parágrafos, use o botão <strong>Inserir no texto</strong> em uma foto da galeria.</p>
-  <textarea id="ab" maxlength="30000">${e?esc(e.b):''}</textarea>
+  <textarea id="ab" maxlength="${MAX.b}" aria-describedby="body-counter">${e?esc(e.b):''}</textarea>
+  <p class="meta editor-char-counter" id="body-counter" aria-live="off"></p>
   <label for="cover-file">Imagem de capa (JPG, PNG ou WebP)</label><input id="cover-file" type="file" accept="image/jpeg,image/png,image/webp"><p class="meta">Até 8 MB por foto. A imagem é enviada ao servidor e pode ser acessada por visitantes.</p>
   <div class="image-preview" id="cover-preview">${coverPreview()}</div><button class="btn o" id="cover-remove" type="button">Remover capa</button>
   <label for="gallery-files">Galeria de imagens</label><input id="gallery-files" type="file" accept="image/jpeg,image/png,image/webp" multiple>
@@ -244,6 +245,7 @@ function insertAtCursor(textarea,value){
   const suffix=after&&!after.startsWith('\n')?'\n':'';
   const inserted=prefix+value+'\n'+suffix;
   textarea.value=before+inserted+after;
+  textarea.dispatchEvent(new Event('input',{bubbles:true}));
   textarea.focus();textarea.setSelectionRange(start+inserted.length,start+inserted.length);
 }
 function updateGalleryPreview(){const p=$('#gallery-preview');if(p){p.innerHTML=galleryPreview();wireGallery();}}
@@ -296,6 +298,12 @@ function wire(){
    catch(err){errorMessage(err.message);}
   };
   const save=$('#asv');if(!save)return;
+  const textArea=$('#ab'),bodyCounter=$('#body-counter');
+  const updateBodyCounter=()=>{
+    bodyCounter.textContent=`${textArea.value.length.toLocaleString('pt-BR')} / ${MAX.b.toLocaleString('pt-BR')} caracteres`;
+  };
+  textArea.addEventListener('input',updateBodyCounter);
+  updateBodyCounter();
   const category=$('#ac'),subWrap=$('#subcat-wrapper'),subSelect=$('#asub');
   category.onchange=()=>{const pop=category.value==='cultura-pop';subWrap.hidden=!pop;subSelect.required=pop;if(!pop)subSelect.value='';};
   category.onchange();

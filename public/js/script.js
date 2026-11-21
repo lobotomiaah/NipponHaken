@@ -6526,7 +6526,7 @@ ${newlined}
   var editorCover = "";
   var editorGallery = [];
   var uploading = 0;
-  var MAX = { t: 180, s: 500, b: 3e4, r: 1e4 };
+  var MAX = { t: 180, s: 500, b: 2e5, r: 1e4 };
   async function api(path, { method = "GET", data, blob } = {}) {
     const headers = {};
     if (method !== "GET" && auth.csrf) headers["X-CSRF-Token"] = auth.csrf;
@@ -6735,7 +6735,8 @@ ${newlined}
   <div id="subcat-wrapper" ${e?.c === "cultura-pop" ? "" : "hidden"}><label for="asub">Subcategoria de Cultura Pop</label><select id="asub"><option value="">Selecione a subcategoria</option>${Object.entries(POP_SUBCATS).map(([k, v]) => `<option value="${k}" ${e?.sub === k ? "selected" : ""}>${v.n}</option>`).join("")}</select><p class="meta">Escolha onde a mat\xE9ria aparecer\xE1 dentro de Cultura Pop.</p></div>
   <label for="as">Resumo</label><input id="as" maxlength="500" value="${e ? esc(e.s) : ""}">
   <label for="ab">Texto</label><p class="meta">Use <code>## Subt\xEDtulo</code> para criar subt\xEDtulos. Para imagens entre par\xE1grafos, use o bot\xE3o <strong>Inserir no texto</strong> em uma foto da galeria.</p>
-  <textarea id="ab" maxlength="30000">${e ? esc(e.b) : ""}</textarea>
+  <textarea id="ab" maxlength="${MAX.b}" aria-describedby="body-counter">${e ? esc(e.b) : ""}</textarea>
+  <p class="meta editor-char-counter" id="body-counter" aria-live="off"></p>
   <label for="cover-file">Imagem de capa (JPG, PNG ou WebP)</label><input id="cover-file" type="file" accept="image/jpeg,image/png,image/webp"><p class="meta">At\xE9 8 MB por foto. A imagem \xE9 enviada ao servidor e pode ser acessada por visitantes.</p>
   <div class="image-preview" id="cover-preview">${coverPreview()}</div><button class="btn o" id="cover-remove" type="button">Remover capa</button>
   <label for="gallery-files">Galeria de imagens</label><input id="gallery-files" type="file" accept="image/jpeg,image/png,image/webp" multiple>
@@ -6821,6 +6822,7 @@ ${newlined}
     const suffix = after && !after.startsWith("\n") ? "\n" : "";
     const inserted = prefix + value + "\n" + suffix;
     textarea.value = before + inserted + after;
+    textarea.dispatchEvent(new Event("input", { bubbles: true }));
     textarea.focus();
     textarea.setSelectionRange(start + inserted.length, start + inserted.length);
   }
@@ -6930,6 +6932,12 @@ ${newlined}
     };
     const save = $("#asv");
     if (!save) return;
+    const textArea = $("#ab"), bodyCounter = $("#body-counter");
+    const updateBodyCounter = () => {
+      bodyCounter.textContent = `${textArea.value.length.toLocaleString("pt-BR")} / ${MAX.b.toLocaleString("pt-BR")} caracteres`;
+    };
+    textArea.addEventListener("input", updateBodyCounter);
+    updateBodyCounter();
     const category = $("#ac"), subWrap = $("#subcat-wrapper"), subSelect = $("#asub");
     category.onchange = () => {
       const pop = category.value === "cultura-pop";

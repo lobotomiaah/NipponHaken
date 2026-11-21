@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {validBlobUrl,validBlobPath,normalizeArticle,imageRefs,MAX_UPLOAD} from '../validation.js';
+import {validBlobUrl,validBlobPath,normalizeArticle,imageRefs,MAX_UPLOAD,MAX} from '../validation.js';
 import {hashPassword,checkPassword,articleId,tokenHash,randomToken} from '../security.js';
 const id='1234567890abcdef1234567890abcdef';
 const url=`https://abc123def.public.blob.vercel-storage.com/nippon-hakken/${id}.png`;
@@ -32,8 +32,17 @@ test('entradas de artigo inválidas são rejeitadas',()=>{
  assert.throws(()=>normalizeArticle({...article(),gallery:[{src:'https://evil.example.com/x',caption:'x'}]},STORE));
  assert.throws(()=>normalizeArticle({...article(),c:'inventada'},STORE));
  assert.throws(()=>normalizeArticle({...article(),b:`[[imagem:${url}|${'a'.repeat(181)}]]`},STORE));
- assert.throws(()=>normalizeArticle({...article(),b:'x'.repeat(30001)},STORE));
+ assert.throws(()=>normalizeArticle({...article(),b:'x'.repeat(MAX.b+1)},STORE));
  assert.throws(()=>normalizeArticle({...article(),gallery:Array.from({length:31},()=>({src:url,caption:''}))},STORE));
+});
+test('Matérias extensas: aceita textos de até 200 mil caracteres',()=>{
+  assert.equal(MAX.b,200000);
+  for(const length of [30949,100000,MAX.b]){
+    const original='A'.repeat(length);
+    const saved=normalizeArticle({...article(),b:original},STORE);
+    assert.equal(saved.b.length,length);
+  }
+  assert.throws(()=>normalizeArticle({...article(),b:'A'.repeat(MAX.b+1)},STORE),/muito grande/);
 });
 test('senha scrypt com salt, sessão hash e IDs aleatórios',()=>{
  const password='UmaSenhaDeTesteMuitoForte!';

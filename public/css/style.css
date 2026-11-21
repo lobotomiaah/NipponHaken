@@ -815,3 +815,17 @@ article.post .inline-photo img {
   .srch input { width: 100%; }
 }
 @media (max-width: 570px) { .pop-filters { padding: 14px 12px 2px; } .subchips { gap: 6px; } }
+
+/* Editor de matérias longas — limite de 200.000 caracteres. */
+.ad textarea#ab {
+  min-height: 360px;
+  resize: vertical;
+}
+.ad .editor-char-counter {
+  margin: 4px 0 18px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width:600px) {
+  .ad textarea#ab { min-height: 300px; }
+}
