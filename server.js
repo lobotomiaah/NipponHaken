@@ -18,7 +18,10 @@ app.set('trust proxy',false);
 const isProduction=process.env.NODE_ENV==='production';
 const cookieName=isProduction?'__Host-nh_session':'nh_session';
 const origin=process.env.PUBLIC_ORIGIN || (isProduction?'':'http://localhost:3000');
-const maxLength=64*1024;
+// JSON de artigos pode chegar a 200 mil caracteres. Outras rotas
+// (login, sessão e autorização de upload) conservam limite pequeno.
+const normalJson=express.json({limit:'64kb',type:'application/json'});
+const articleJson=express.json({limit:'2mb',type:'application/json'});
 const noCache=(req,res,next)=>{res.set('Cache-Control','no-store');next();};
 class HttpError extends Error{constructor(code,msg){super(msg);this.status=code;}}
 function cookie(req){
@@ -69,7 +72,11 @@ app.use((req,res,next)=>{
   next();
 });
 app.use('/api',noCache);
-app.use('/api',express.json({limit:maxLength,type:'application/json'}));
+app.use('/api',(req,res,next)=>{
+  const isArticleWrite=(req.method==='POST'&&req.path==='/articles') ||
+    (req.method==='PUT'&&/^\/articles\/[a-z0-9-]{1,80}$/.test(req.path));
+  return (isArticleWrite?articleJson:normalJson)(req,res,next);
+});
 app.get('/api/articles',asyncRoute(async(req,res)=>res.json({articles:await getArticles()})));
 app.get('/api/session',asyncRoute(async(req,res)=>{
   const session=await findSession(cookie(req));
