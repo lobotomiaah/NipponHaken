@@ -1,0 +1,197 @@
+--- a/src/client.js
++++ b/src/client.js
+@@ -122,24 +122,11 @@
+         </li>`).join("")}</ol>
+       </aside>
+     </div>
+-  </section>
+-  <section style="padding-top:0">
+-    <div class="w">${nl()}</div>
+   </section>`}
+-  function nl(){return `<div class="nl">
+-  <div>
+-    <h2>Receba novos artigos por e-mail</h2>
+-    <p style="margin:6px 0 0">Um resumo curto, sem spam.</p>
+-  </div>
+-  <form id="nf">
+-    <input type="email" required placeholder="seu@email.com" aria-label="E-mail">
+-    <button>Assinar</button>
+-  </form>
+-</div>`}
+ function list(title,description,l,cur,selectedSub=''){return `<section>
+ <div class="w">
+   <h1 style="font-size:2.2rem">${title}</h1>
+-  <p class="meta" style="margin:6px 0 20px">${description}</p>${chips(cur)}${cur==='cultura-pop'?popChips(selectedSub):''}${paginate(l)}${nl()}</div>
++  <p class="meta" style="margin:6px 0 20px">${description}</p>${chips(cur)}${cur==='cultura-pop'?popChips(selectedSub):''}${paginate(l)}</div>
+ </section>`}
+ function photoFigure(src,caption=''){
+   return `<figure class="inline-photo"><img src="${esc(src)}" alt="${esc(caption||'Fotografia da matéria')}" loading="lazy">${caption?`<figcaption>${esc(caption)}</figcaption>`:''}</figure>`;
+@@ -286,7 +273,6 @@
+ }
+ function wire(){
+   document.querySelectorAll('[data-pg]').forEach(b=>b.onclick=()=>{pg=+b.dataset.pg;route();scrollTo(0,0);});
+-  const nf=$('#nf');if(nf)nf.onsubmit=e=>{e.preventDefault();nf.textContent='Formulário demonstrativo: nenhuma inscrição foi enviada.';};
+   const loginForm=$('#login-form');
+   if(loginForm)loginForm.onsubmit=async e=>{
+    e.preventDefault();const btn=loginForm.querySelector('button');btn.disabled=true;
+--- a/public/js/script.js
++++ b/public/js/script.js
+@@ -6626,24 +6626,11 @@
+         </li>`).join("")}</ol>
+       </aside>
+     </div>
+-  </section>
+-  <section style="padding-top:0">
+-    <div class="w">${nl()}</div>
+   </section>`}
+-  function nl(){return `<div class="nl">
+-  <div>
+-    <h2>Receba novos artigos por e-mail</h2>
+-    <p style="margin:6px 0 0">Um resumo curto, sem spam.</p>
+-  </div>
+-  <form id="nf">
+-    <input type="email" required placeholder="seu@email.com" aria-label="E-mail">
+-    <button>Assinar</button>
+-  </form>
+-</div>`}
+ function list(title,description,l,cur,selectedSub=''){return `<section>
+ <div class="w">
+   <h1 style="font-size:2.2rem">${title}</h1>
+-  <p class="meta" style="margin:6px 0 20px">${description}</p>${chips(cur)}${cur==='cultura-pop'?popChips(selectedSub):''}${paginate(l)}${nl()}</div>
++  <p class="meta" style="margin:6px 0 20px">${description}</p>${chips(cur)}${cur==='cultura-pop'?popChips(selectedSub):''}${paginate(l)}</div>
+ </section>`}
+ function photoFigure(src,caption=''){
+   return `<figure class="inline-photo"><img src="${esc(src)}" alt="${esc(caption||'Fotografia da matéria')}" loading="lazy">${caption?`<figcaption>${esc(caption)}</figcaption>`:''}</figure>`;
+@@ -6790,7 +6777,6 @@
+ }
+ function wire(){
+   document.querySelectorAll('[data-pg]').forEach(b=>b.onclick=()=>{pg=+b.dataset.pg;route();scrollTo(0,0);});
+-  const nf=$('#nf');if(nf)nf.onsubmit=e=>{e.preventDefault();nf.textContent='Formulário demonstrativo: nenhuma inscrição foi enviada.';};
+   const loginForm=$('#login-form');
+   if(loginForm)loginForm.onsubmit=async e=>{
+    e.preventDefault();const btn=loginForm.querySelector('button');btn.disabled=true;
+--- a/public/css/style.css
++++ b/public/css/style.css
+@@ -416,42 +416,6 @@
+   font-size:1.1rem!important;
+   margin:0 0 8px!important;
+ }
+-.nl {
+-  background:var(--rd);
+-  color:#fff;
+-  border-radius:8px;
+-  padding:32px;
+-  display:flex;
+-  gap:24px;
+-  flex-wrap:wrap;
+-  align-items:center;
+-  justify-content:space-between;
+-}
+-.nl h2 {
+-  font-size:1.5rem;
+-}
+-.nl form {
+-  display:flex;
+-  gap:8px;
+-  flex-wrap:wrap;
+-}
+-.nl input {
+-  padding:11px 14px;
+-  border-radius:6px;
+-  border:0;
+-  min-width:230px;
+-  font:inherit;
+-}
+-.nl button {
+-  background:#1c1916;
+-  color:#fff;
+-  border:0;
+-  padding:11px 20px;
+-  border-radius:6px;
+-  cursor:pointer;
+-  font:inherit;
+-  font-weight:600;
+-}
+ footer {
+   border-top:1px solid var(--ln);
+   padding:32px 0;
+@@ -542,7 +506,7 @@
+   transform:rotate(-5deg);
+   box-shadow:inset 0 0 0 2px var(--rd),inset 0 0 0 3px var(--on);
+ }
+-.card,.btn,.chip,.srch,.nl,.pg button,.ad input,.ad select,.ad textarea,.nl input,.nl button {
++.card,.btn,.chip,.srch,.pg button,.ad input,.ad select,.ad textarea {
+   border-radius:2px;
+ }
+ .card {
+@@ -563,9 +527,6 @@
+ }
+ .chip {
+   border-color:var(--tx);
+-}
+-.nl {
+-  border:3px double #f6ecd2;
+ }
+ .hero {
+   background:#dccb9c;
+@@ -753,48 +714,23 @@
+ }
+ 
+ 
+-/* ==============================================================
+-   Nippon Hakken — alinhamento dos cards e respiro da newsletter
+-   Ajustes para a estrutura real de list(), chips(), paginate() e nl().
+-   ============================================================== */
+-
+-/* Grade alinhada sem esticar a altura dos cartões. */
++/* Ajustes de alinhamento para as grades de artigos. */
+ .g.g3 {
+   align-items: start;
+ }
+-
+-/* Quando houver um só artigo, centralize o cartão no espaço disponível. */
+ .g.g3:has(> a.card:only-child) {
+   grid-template-columns: min(100%, 340px);
+   justify-content: center;
+ }
+-
+-/* Com dois artigos, mantenha ambos equilibrados no centro. */
+ .g.g3:has(> a.card:first-child:nth-last-child(2)) {
+   grid-template-columns: repeat(2, minmax(0, 320px));
+   justify-content: center;
+ }
+-
+-/* Na página de categorias e busca, a newsletter segue imediatamente
+-   a grade ou a paginação: crie um intervalo real entre os blocos. */
+-.w > .g.g3 + .nl,
+-.w > .pg + .nl {
+-  margin-top: clamp(32px, 5vw, 48px);
+-}
+-
+-/* Em celulares, um cartão por linha e newsletter sem transbordamento. */
+ @media (max-width: 720px) {
+   .g.g3:has(> a.card:first-child:nth-last-child(2)) {
+     grid-template-columns: minmax(0, 1fr);
+   }
+ }
+-
+-@media (max-width: 570px) {
+-  .nl { padding: 24px 20px; gap: 16px; }
+-  .nl form { width: 100%; }
+-  .nl input { min-width: 0; flex: 1 1 190px; }
+-}
+-
+ 
+ /* Cultura Pop: filtros de subcategorias e identificação editorial. */
+ .pop-filters { margin: -6px 0 26px; padding: 18px 20px 4px; border: 1px solid var(--ln); background: var(--sf); }
+--- a/README.md
++++ b/README.md
+@@ -162,7 +162,7 @@
+ - **As imagens enviadas são públicas.** A exclusão de matérias não apaga automaticamente as imagens do Blob. Para gerenciamento/limpeza de arquivos órfãos, use o painel Blob ou crie um processo de remoção verificado.
+ - Os ambientes Preview devem usar banco e Blob separados, ou ficar sem permissões de escrita, para evitar publicar conteúdo de testes no site principal.
+ - **Não é garantia de invulnerabilidade.** Antes de divulgar o site, revise domínios, permissões da Vercel, limites de gasto e logs.
+-- A newsletter continua demonstrativa: não envia e-mails.
++- A seção de newsletter foi removida; o blog não coleta e-mails de inscrição.
+ 
+ ## Testes
+ 

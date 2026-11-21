@@ -1,6 +1,18 @@
 # Nippon Hakken v4 — Vercel + PostgreSQL + Blob
 
-Blog sobre cultura japonesa, com editor protegido por login, capa, galerias e fotos entre parágrafos. **Esta edição foi adaptada para a Vercel**: não usa SQLite nem a pasta local `uploads/` em produção.
+Blog sobre cultura japonesa, com editor protegido por login, capa, galerias e fotos entre parágrafos. Também inclui **Cultura Pop** (Anime e Mangá, Jogos, VTubers e Música). **Esta edição foi adaptada para a Vercel**: não usa SQLite nem a pasta local `uploads/` em produção.
+
+## Cultura Pop — novidade
+
+Uma nova categoria principal **Cultura Pop** aparece no menu, nos filtros de matérias e na página inicial. Na página Cultura Pop existem quatro filtros independentes: **Anime e Mangá**, **Jogos**, **VTubers** e **Música**.
+
+Para publicar uma matéria, acesse `/#admin`, escolha **Cultura Pop** no campo Categoria e selecione uma Subcategoria. Para as outras quatro categorias, o campo de subcategoria não aparece. Os artigos anteriores e suas capas continuam iguais.
+
+**IMPORTANTE — Migração do banco Neon existente:** antes de colocar esta versão do código em produção, rode **`npm run setup` com a `.env.local` apontando para o banco de Production**. O comando executa `ALTER TABLE articles ADD COLUMN IF NOT EXISTS subcategory text NOT NULL DEFAULT ''`, preservando as matérias, fotos e usuários existentes. Se o novo código for publicado antes dessa migração, a API poderá apresentar HTTP 500 até o comando ser executado.
+
+**Se a Vercel publicar a branch `main` e você trabalhar em `apresentação_site`:** envie as mudanças para `apresentação_site` e faça Pull Request para `main`. Não basta fazer `git push` para uma branch que a Vercel não publica em Production.
+
+Não é necessário gerar tokens novos, recriar administradores, nem apagar ou recriar o banco Neon/Blob. Essa alteração não publica artigos de Cultura Pop automaticamente; as quatro subcategorias ficam disponíveis para quando você criar matérias.
 
 ## Arquitetura
 
@@ -150,7 +162,7 @@ Se você só tem um **JSON exportado da v3**, também pode importá-lo no painel
 - **As imagens enviadas são públicas.** A exclusão de matérias não apaga automaticamente as imagens do Blob. Para gerenciamento/limpeza de arquivos órfãos, use o painel Blob ou crie um processo de remoção verificado.
 - Os ambientes Preview devem usar banco e Blob separados, ou ficar sem permissões de escrita, para evitar publicar conteúdo de testes no site principal.
 - **Não é garantia de invulnerabilidade.** Antes de divulgar o site, revise domínios, permissões da Vercel, limites de gasto e logs.
-- A newsletter continua demonstrativa: não envia e-mails.
+- A seção de newsletter foi removida; o blog não coleta e-mails de inscrição.
 
 ## Testes
 
@@ -165,3 +177,14 @@ Há testes automatizados das funções de validação, URLs, hashes e estrutura 
 - https://vercel.com/docs/vercel-blob/client-upload
 - https://vercel.com/docs/vercel-blob/server-upload
 - https://neon.com/docs/serverless/serverless-driver
+
+## Matérias longas (200 mil caracteres)
+
+O campo **Texto** do painel editorial permite agora até **200.000 caracteres** (antes eram 30.000), com contador visível. **Título** continua limitado a 180, **resumo** a 500, e **referências** a 10.000 caracteres. Para um texto como a matéria sobre o Sengoku, com aproximadamente 31 mil caracteres, não é preciso dividi-lo.
+
+- O limite do backend em `validation.js` foi atualizado para acompanhar o editor em `src/client.js`.
+- O Express aceita até **2 MiB de JSON** nas rotas de criação e atualização de artigos. Login e demais rotas continuam limitados a 64 KiB.
+- A coluna `articles.body` já é do tipo PostgreSQL `text`, portanto **não é necessário rodar `npm run setup` ou migrar o banco** para aumentar o limite.
+- Ao editar `src/client.js`, execute `npm run build` para atualizar `public/js/script.js` (já incluído neste ZIP).
+- Se tentou colar um texto longo na versão anterior, cole-o novamente depois da atualização: o navegador pode ter cortado o conteúdo no limite antigo de 30 mil caracteres.
+- A API atual envia os textos completos na listagem de artigos. Em um blog com **muitas** matérias enormes, a resposta da listagem poderá ultrapassar os limites de tamanho da plataforma. Nesse caso, o passo seguinte é paginar artigos e carregar o texto completo somente na página de cada matéria.

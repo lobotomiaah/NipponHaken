@@ -6655,28 +6655,13 @@ ${newlined}
         </li>`).join("")}</ol>
       </aside>
     </div>
-  </section>
-  <section style="padding-top:0">
-    <div class="w">${nl()}</div>
   </section>`;
-  }
-  function nl() {
-    return `<div class="nl">
-  <div>
-    <h2>Receba novos artigos por e-mail</h2>
-    <p style="margin:6px 0 0">Um resumo curto, sem spam.</p>
-  </div>
-  <form id="nf">
-    <input type="email" required placeholder="seu@email.com" aria-label="E-mail">
-    <button>Assinar</button>
-  </form>
-</div>`;
   }
   function list(title, description, l, cur, selectedSub = "") {
     return `<section>
 <div class="w">
   <h1 style="font-size:2.2rem">${title}</h1>
-  <p class="meta" style="margin:6px 0 20px">${description}</p>${chips(cur)}${cur === "cultura-pop" ? popChips(selectedSub) : ""}${paginate(l)}${nl()}</div>
+  <p class="meta" style="margin:6px 0 20px">${description}</p>${chips(cur)}${cur === "cultura-pop" ? popChips(selectedSub) : ""}${paginate(l)}</div>
 </section>`;
   }
   function photoFigure(src, caption = "") {
@@ -6899,11 +6884,6 @@ ${newlined}
       route();
       scrollTo(0, 0);
     });
-    const nf = $("#nf");
-    if (nf) nf.onsubmit = (e) => {
-      e.preventDefault();
-      nf.textContent = "Formul\xE1rio demonstrativo: nenhuma inscri\xE7\xE3o foi enviada.";
-    };
     const loginForm = $("#login-form");
     if (loginForm) loginForm.onsubmit = async (e) => {
       e.preventDefault();
